@@ -1,3 +1,4 @@
+
 import requests
 import os
 TOKEN = os.environ["TOKEN"]
@@ -18,7 +19,9 @@ rsi = 100 if l==0 else 100-100/(1+g/l)
 e9, e21, p = ema(9), ema(21), c[-1]
 if e9>e21 and rsi<70: s="🟢 CALL / UP"
 elif e9<e21 and rsi>30: s="🔴 PUT / DOWN"
-else: s="⚪ WAIT"
+else:
+    print("WAIT, no message")
+    raise SystemExit
 msg = f"EUR/USD সিগন্যাল\n{s}\nদাম: {p:.5f}\nRSI: {rsi:.1f}\nসময়: 5 মিনিট"
 print(requests.get(f"https://api.telegram.org/bot{TOKEN}/sendMessage", params={"chat_id":CHAT_ID,"text":msg}).text)
 print(msg)
