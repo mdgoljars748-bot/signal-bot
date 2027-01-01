@@ -23,12 +23,24 @@ for name,sym,dec in markets:
             else: lo-=d
         rsi = 100 if lo==0 else 100-100/(1+g/lo)
         e9, e21, p = ema(9), ema(21), c[-1]
-        if e9>e21 and rsi<70: s="🟢 CALL / UP"
-        elif e9<e21 and rsi>30: s="🔴 PUT / DOWN"
+        rng = resistance-support
+        pos = 0.5 if rng==0 else (p-support)/rng
+        if e9>e21 and rsi<70:
+            s="🟢 CALL / UP"
+            karon="Trend উপরে আছে"
+            if pos<0.3: karon+=", দাম Support এর কাছে"
+            elif pos>0.8: karon+=", কিন্তু দাম Resistance এর কাছে, সাবধান"
+            if rsi>60: karon+=", RSI একটু বেশি"
+        elif e9<e21 and rsi>30:
+            s="🔴 PUT / DOWN"
+            karon="Trend নিচে আছে"
+            if pos>0.7: karon+=", দাম Resistance এর কাছে"
+            elif pos<0.2: karon+=", কিন্তু দাম Support এর কাছে, সাবধান"
+            if rsi<40: karon+=", RSI একটু কম"
         else:
             print(name,"WAIT")
             continue
-        msg = f"{name} সিগন্যাল\n{s}\nদাম: {p:.{dec}f}\nSupport: {support:.{dec}f}\nResistance: {resistance:.{dec}f}\nRSI: {rsi:.1f}\nসময়: 5 মিনিট"
+        msg = f"{name} সিগন্যাল\n{s}\nকারণ: {karon}\nদাম: {p:.{dec}f}\nSupport: {support:.{dec}f}\nResistance: {resistance:.{dec}f}\nRSI: {rsi:.1f}\nসময়: 5 মিনিট"
         requests.get(f"https://api.telegram.org/bot{TOKEN}/sendMessage", params={"chat_id":CHAT_ID,"text":msg})
         print(msg)
     except Exception as e:
